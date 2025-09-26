@@ -1,13 +1,24 @@
-# 出入境记录分析工具
+好的！根据第一个方案的命名，这是更新后的README：
 
-一个用于计算个人出入境停留天数的 Python 脚本工具。
+# Immigration Tracker (出入境记录分析工具)
+
+一个用于从PDF出入境记录中自动提取数据并计算个人停留天数的 Python 脚本工具。
 
 ## 功能特点
 
+- 自动从PDF文件中提取出入境记录
 - 自动计算每次出入境的停留天数
 - 支持当天往返的特殊情况处理
 - 提供详细的统计分析报告
 - 简单易用的命令行界面
+
+## 安装依赖
+
+```bash
+pip install PyPDF2
+# 或者使用
+pip3 install PyPDF2
+```
 
 ## 使用步骤
 
@@ -15,14 +26,31 @@
 
 在微信小程序中搜索 **"移民局"**，下载个人出入境记录 PDF 文件。
 
-### 2. 转换数据格式
+### 2. 提取PDF数据
 
-- 对 PDF 中的表格进行截图
-- 使用在线工具将图片转换为 CSV 格式：[Image to Excel Converter](https://tools.nanonets.com/image-to-excel)
+将下载的PDF文件放在脚本同一目录下，然后运行数据提取脚本：
 
-### 3. 准备数据文件
+```bash
+python3 extract_records.py
+```
 
-将转换后的关键两列（入境/出境状态和日期）复制到 `in_out.txt` 文件中，格式如下：
+脚本会自动：
+- 读取PDF文件内容
+- 提取所有出入境记录
+- 转换日期格式
+- 生成 `travel_records.txt` 数据文件
+
+### 3. 分析停留天数
+
+运行分析脚本：
+
+```bash
+python3 analyze_stays.py
+```
+
+## 数据格式
+
+提取后的 `travel_records.txt` 文件格式如下：
 
 ```
 入境	2024/12/15
@@ -33,14 +61,6 @@
 出境	2024/10/22
 ```
 
-### 4. 运行脚本
-
-在 `calculate_in_out.py` 中设置正确的文件路径，然后执行：
-
-```bash
-python calculate_in_out.py
-```
-
 ## 计算逻辑
 
 - **正常情况**：`(入境日期 - 出境日期) + 1天`
@@ -49,7 +69,6 @@ python calculate_in_out.py
 ## 输出示例
 
 ```
-出入境记录分析：
 出入境记录分析：
 ============================================================
  1. 出境: 2024/12/15 - 入境: 2024/12/15 (1天)
@@ -79,24 +98,98 @@ python calculate_in_out.py
 总计出行次数: 23 次
 总计在境时间: 270 天
 平均每次出行: 11.7 天
-
 ```
 
 ## 文件结构
 
 ```
-├── calculate_in_out.py    # 主脚本文件
-├── in_out.txt            # 出入境数据文件
-└── README.md             # 使用说明
+immigration-tracker/
+├── extract_records.py        # PDF记录提取脚本
+├── analyze_stays.py          # 停留天数分析脚本
+├── travel_records.txt        # 提取的出入境数据文件
+├── requirements.txt          # 依赖列表
+└── README.md                 # 使用说明
 ```
 
 ## 依赖要求
 
-- Python 3.x
-- 标准库 `datetime`（无需额外安装）
+详见 `requirements.txt`：
+
+```
+PyPDF2>=3.0.0
+```
+
+Python 3.6+ 标准库：
+- `datetime` (日期处理)
+- `re` (正则表达式)
+
+## 脚本说明
+
+### extract_records.py
+- 从PDF文件中提取出入境记录
+- 使用正则表达式匹配记录格式
+- 自动转换日期格式为标准格式
+- 生成标准化的旅行记录文件
+
+### analyze_stays.py  
+- 读取提取的旅行记录文件
+- 计算每次出行的停留天数
+- 生成详细的统计分析报告
+- 支持多种显示格式和统计指标
+
+## 快速开始
+
+```bash
+# 1. 克隆或下载项目
+git clone <repository-url>
+cd immigration-tracker
+
+# 2. 安装依赖
+pip install -r requirements.txt
+
+# 3. 将PDF文件放入项目目录
+
+# 4. 提取记录
+python3 extract_records.py
+
+# 5. 分析停留天数
+python3 analyze_stays.py
+```
 
 ## 注意事项
 
-- 确保数据文件格式正确，日期格式为 `YYYY/M/D` 或 `YYYY/MM/DD`
-- 数据应按时间顺序排列（最新记录在前）
+- 确保PDF文件在脚本同一目录下
+- 支持中文出入境记录PDF格式
+- 数据按时间顺序排列（最新记录在前）
 - 每个入境记录都应有对应的出境记录
+
+## 故障排除
+
+### PDF提取失败
+1. 检查PDF文件是否完整且可读
+2. 尝试使用不同的PDF阅读器重新保存PDF
+3. 手动复制PDF内容到 `travel_records.txt` 文件
+
+### 日期格式错误
+- 确保PDF中的日期格式为 `YYYY-MM-DD`
+- 检查是否有特殊字符干扰
+
+### 计算结果异常
+- 验证 `travel_records.txt` 中的数据格式
+- 确保出入境记录成对出现
+
+## 许可证
+
+MIT License
+
+---
+
+**提示**：建议定期备份你的出入境记录数据，以便进行长期的旅行模式分析。
+
+还需要创建一个 `requirements.txt` 文件：
+
+```
+PyPDF2>=3.0.0
+```
+
+这样整个项目就更加专业和易用了！

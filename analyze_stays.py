@@ -55,7 +55,7 @@ def calculate_travel_days(filename):
     return total_days, trips
 
 def main():
-    filename = 'in_out.txt'
+    filename = 'travel_records.txt'
     total_days, trips = calculate_travel_days(filename)
     
     print("出入境记录分析：")
