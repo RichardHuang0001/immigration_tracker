@@ -1,13 +1,13 @@
 # Immigration Tracker
 
-🛂 一个用于分析个人出入境记录的 Python 工具，自动计算已完成行程的境外停留天数并生成统计报告。
+🛂 一个单文件的 Python 工具，直接从移民局 PDF 或标准化记录文件中统计出境天数并生成报告。
 
 ## ✨ 功能特点
 
-- 📄 **自动提取** - 从PDF文件中提取出入境记录
-- 📊 **智能计算** - 自动计算每次已完成行程的停留天数
-- 📈 **统计分析** - 生成详细的旅行统计报告
-- 🚀 **简单易用** - 两条命令即可完成分析
+- 📄 **自动提取** - 直接从 PDF 中提取出入境记录
+- 📊 **智能计算** - 自动计算每个有效出境区间的天数
+- 📈 **统计分析** - 生成总天数、逐段区间和异常记录报告
+- 🚀 **单文件运行** - 用户只需一个 `.py` 文件和一条命令
 
 ## 🚀 快速开始
 
@@ -19,53 +19,50 @@ pip install -r requirements.txt
 ### 2️⃣ 获取数据
 在微信小程序搜索 **"移民局"**，下载出入境记录PDF文件到项目目录。
 
-### 3️⃣ 配置文件路径
-打开 `extract_records.py`，修改 `pdf_path` 变量为你下载的PDF文件名：
-```python
-# 修改这一行，替换为你的PDF文件名
-pdf_path = "你的PDF文件名.pdf"
-```
-
-### 4️⃣ 运行分析
+### 3️⃣ 运行分析
 ```bash
-# 提取PDF数据
-python3 extract_records.py
+# 直接分析 PDF
+python3 immigration_tracker.py 你的PDF文件名.pdf
 
-# 分析全部记录范围内的出境天数
-python3 analyze_stays.py
+# 当前目录只有一个 PDF 时，可以省略输入文件
+python3 immigration_tracker.py
 
 # 只统计指定起始日期之后的出境天数
-python3 analyze_stays.py --from 20260101
+python3 immigration_tracker.py 你的PDF文件名.pdf --from 20260101
 
 # 只统计指定结束日期之前的出境天数
-python3 analyze_stays.py --to 20251231
+python3 immigration_tracker.py 你的PDF文件名.pdf --to 20251231
 
 # 统计自定义区间内的出境天数
-python3 analyze_stays.py --from 20251101 --to 20251231
+python3 immigration_tracker.py 你的PDF文件名.pdf --from 20251101 --to 20251231
+
+# 如需导出标准化记录文件
+python3 immigration_tracker.py 你的PDF文件名.pdf --save-records travel_records.txt
 ```
 
 ## 📊 输出示例
 
 ```
-出入境记录分析：
+出入境记录统计：
 ============================================================
- 1. 出境: 2024/12/15 - 入境: 2024/12/15 (1天)
- 2. 出境: 2024/11/08 - 入境: 2024/11/08 (1天)
- 3. 出境: 2024/10/12 - 入境: 2024/10/18 (7天)
- 4. 出境: 2024/09/24 - 入境: 2024/09/25 (2天)
+输入文件: 你的PDF文件名.pdf
+文件记录区间: 2025/08/27 - 2026/03/22
+统计区间: 2025/11/01 - 2025/12/31
+总出境天数: 52 天
+有效出境区间数: 9
+============================================================
+有效出境区间：
+ 1. 2025/12/25 - 2025/12/27 (3天)
  ...
-============================================================
-📈 总计已完成出行次数: 23 次
-⏱️  总计境外停留时间: 270 天
-📊 平均每次出行: 11.7 天
 ```
 
 ## 📁 项目结构
 
 ```
 immigration-tracker/
-├── 📄 extract_records.py    # PDF数据提取器
-├── 📊 analyze_stays.py      # 停留天数分析器
+├── 📄 immigration_tracker.py # 单文件工具入口
+├── 📄 extract_records.py     # 旧版 PDF 提取脚本
+├── 📊 analyze_stays.py       # 旧版统计脚本
 ├── 📋 travel_records.txt    # 出入境数据文件
 ├── 📦 requirements.txt      # 项目依赖
 └── 📖 README.md            # 使用说明
@@ -78,13 +75,13 @@ immigration-tracker/
 
 ## 🛠️ 工作原理
 
-### 数据提取 (`extract_records.py`)
+### 数据提取
 - 使用PyPDF2解析PDF文件
 - 正则表达式匹配出入境记录
-- 标准化日期格式输出
+- 支持将标准化日期格式保存为文本文件
 
-### 停留分析 (`analyze_stays.py`)
-- 读取标准化数据文件
+### 出境统计
+- 支持直接读取 PDF 或标准化数据文件
 - 按记录顺序，将每条 `出境` 与其后的最近一条 `入境` 配对成有效区间
 - 计算出境天数：`(入境日期 - 出境日期) + 1天`
 - 支持通过 `--from YYYYMMDD` 和 `--to YYYYMMDD` 指定统计边界，任一参数都可单独省略
