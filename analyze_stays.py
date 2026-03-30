@@ -1,62 +1,60 @@
 from datetime import datetime
 
-def calculate_travel_days(filename):
-    # 读取文件
-    with open(filename, 'r', encoding='utf-8') as file:
-        lines = file.readlines()
-    
-    # 解析数据
+def load_records(filename):
     records = []
-    for line in lines:
-        line = line.strip()
-        if line:
+
+    with open(filename, 'r', encoding='utf-8') as file:
+        for raw_line in file:
+            line = raw_line.strip()
+            if not line:
+                continue
+
             parts = line.split('\t')
-            if len(parts) == 2:
-                action = parts[0]
-                date_str = parts[1]
-                date_obj = datetime.strptime(date_str, '%Y/%m/%d')
-                records.append((action, date_obj))
-    
-    # 计算出行天数
+            if len(parts) != 2:
+                continue
+
+            action = parts[0]
+            date_str = parts[1]
+            date_obj = datetime.strptime(date_str, '%Y/%m/%d')
+            records.append((action, date_obj))
+
+    return records
+
+def calculate_travel_days(filename):
+    records = load_records(filename)
+
+    # travel_records.txt 按 PDF 序号顺序写出，即最新记录在前。
+    # 对于“已完成的境外停留”，正确的配对方式是：
+    # 当前记录是“入境”，且下一条更早的记录是对应的“出境”。
     total_days = 0
     trips = []
-    
-    i = 0
-    while i < len(records):
+
+    for i in range(len(records) - 1):
         action, date = records[i]
-        
-        if action == '入境':
+        next_action, next_date = records[i + 1]
+
+        if action == '入境' and next_action == '出境':
             entry_date = date
-            # 寻找对应的出境记录
-            exit_date = None
-            
-            # 向前查找最近的出境记录
-            for j in range(i + 1, len(records)):
-                if records[j][0] == '出境':
-                    exit_date = records[j][1]
-                    break
-            
-            if exit_date:
-                # 计算天数：(入境日期 - 出境日期) + 1天
-                days = (entry_date - exit_date).days + 1
-                # 当天往返算1天（当入境和出境是同一天时）
-                if entry_date == exit_date:
-                    days = 1
-                
-                total_days += days
-                trips.append({
-                    'entry': entry_date.strftime('%Y/%m/%d'),
-                    'exit': exit_date.strftime('%Y/%m/%d'),
-                    'days': days
-                })
-        
-        i += 1
-    
-    return total_days, trips
+            exit_date = next_date
+            days = (entry_date - exit_date).days + 1
+
+            if days <= 0:
+                raise ValueError(
+                    f'检测到异常配对: 出境 {exit_date:%Y/%m/%d}, 入境 {entry_date:%Y/%m/%d}'
+                )
+
+            total_days += days
+            trips.append({
+                'entry': entry_date.strftime('%Y/%m/%d'),
+                'exit': exit_date.strftime('%Y/%m/%d'),
+                'days': days
+            })
+
+    return total_days, trips, records
 
 def main():
     filename = 'travel_records.txt'
-    total_days, trips = calculate_travel_days(filename)
+    total_days, trips, records = calculate_travel_days(filename)
     
     print("出入境记录分析：")
     print("=" * 60)
@@ -68,13 +66,15 @@ def main():
         print(f"{i:2d}. 出境: {trip['exit']} - 入境: {trip['entry']} ({trip['days']}天)")
     
     print("=" * 60)
-    print(f"总计出行次数: {len(trips)} 次")
-    print(f"总计在境时间: {total_days} 天")
-    
-    # 计算平均每次出行天数
+    print(f"总计已完成出行次数: {len(trips)} 次")
+    print(f"总计境外停留时间: {total_days} 天")
+
     if trips:
         avg_days = total_days / len(trips)
         print(f"平均每次出行: {avg_days:.1f} 天")
+
+    if records and records[0][0] == '出境':
+        print("提示: 最新一条记录是出境，说明当前可能仍有一段未完成行程，未计入已完成统计。")
 
 if __name__ == "__main__":
     main()

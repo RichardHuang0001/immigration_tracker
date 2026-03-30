@@ -69,7 +69,7 @@ def extract_entry_exit_data(pdf_path, output_path='travel_records.txt'):
 
 def main():
     # PDF文件路径
-    pdf_path = "46555471a45d8f8d2843398caf762805.pdf"
+    pdf_path = "最近一年出入境记录.pdf"
     
     # 提取数据
     records = extract_entry_exit_data(pdf_path)
