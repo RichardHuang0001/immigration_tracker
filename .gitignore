@@ -1,4 +1,5 @@
-最近一年出入境记录.pdf
+*.pdf
+travel_records.txt
 .DS_Store
 __pycache__/
 *.pyc

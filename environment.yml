@@ -1,0 +1,8 @@
+name: immigration-tracker
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - PyPDF2>=3.0.0,<4.0.0
